@@ -1,6 +1,12 @@
 @PayFlow.Api_HostAddress = http://localhost:5265
 
-GET {{PayFlow.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create an order
+POST {{PayFlow.Api_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerId": "cust-123",
+  "amount": 24.50
+}
 
 ###
