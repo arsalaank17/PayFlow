@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore;
+using PayFlow.Api.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -6,6 +9,12 @@ builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// EF Core + MySQL (via Pomelo). We pin an explicit server version so app
+// startup does not need to reach the database just to detect its version.
+var connectionString = builder.Configuration.GetConnectionString("MySql");
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36))));
 
 var app = builder.Build();
 
