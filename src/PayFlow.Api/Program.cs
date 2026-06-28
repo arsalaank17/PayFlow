@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PayFlow.Api.Data;
+using PayFlow.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,9 @@ builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("MySql");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36))));
+
+// Application services (business logic). Scoped = one instance per request.
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 
