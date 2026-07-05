@@ -31,6 +31,27 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 
 var app = builder.Build();
 
+// Apply pending EF Core migrations on startup so the schema exists. Retry a few
+// times because in Docker the database container may still be starting up.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    for (var attempt = 1; ; attempt++)
+    {
+        try
+        {
+            db.Database.Migrate();
+            break;
+        }
+        catch (Exception ex) when (attempt < 10)
+        {
+            app.Logger.LogWarning(ex,
+                "Database not ready (attempt {Attempt}/10); retrying in 3s...", attempt);
+            await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+    }
+}
+
 // Ensure the DynamoDB idempotency table exists. Best-effort: if DynamoDB is not
 // reachable (e.g. in a test that doesn't use it), log and carry on.
 try
