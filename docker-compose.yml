@@ -1,0 +1,38 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # ASPNETCORE_URLS: bind Kestrel to 8080 inside the container.
+      - ASPNETCORE_URLS=http://+:8080
+      # Development so Swagger is served; the connection values below still win
+      # because environment variables override appsettings files.
+      - ASPNETCORE_ENVIRONMENT=Development
+      # The __ maps to nested config (ConnectionStrings:MySql, Dynamo:ServiceUrl).
+      # Hosts are the compose service names, not localhost.
+      - ConnectionStrings__MySql=Server=mysql;Database=payflow;User=root;Password=root
+      - Dynamo__ServiceUrl=http://dynamodb:8000
+    depends_on:
+      mysql:
+        condition: service_healthy
+      dynamodb:
+        condition: service_started
+
+  mysql:
+    image: mysql:8
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=payflow
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  dynamodb:
+    image: amazon/dynamodb-local
+    ports:
+      - "8000:8000"
