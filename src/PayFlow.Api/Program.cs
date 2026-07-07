@@ -78,3 +78,8 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Exposed so integration tests can bootstrap the app via
+// WebApplicationFactory<Program>. (Top-level statements otherwise make Program
+// internal.)
+public partial class Program { }
