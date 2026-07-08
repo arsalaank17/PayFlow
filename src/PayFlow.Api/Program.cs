@@ -1,5 +1,7 @@
+using System.Reflection;
 using Amazon.DynamoDBv2;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
 using PayFlow.Api.Data;
 using PayFlow.Api.Services;
 
@@ -10,7 +12,22 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "PayFlow API",
+        Version = "v1",
+        Description = "Order & payment service. Payments are idempotent via an "
+                    + "Idempotency-Key header, backed by a DynamoDB key store."
+    });
+
+    // Include the XML doc comments (/// summaries) in the generated docs.
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+    if (File.Exists(xmlPath))
+        options.IncludeXmlComments(xmlPath);
+});
 
 // EF Core + MySQL (via Pomelo). We pin an explicit server version so app
 // startup does not need to reach the database just to detect its version.
@@ -28,6 +45,11 @@ builder.Services.AddSingleton<IAmazonDynamoDB>(_ =>
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IIdempotencyStore, DynamoIdempotencyStore>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+
+// Health checks. The DbContext check verifies the API can reach MySQL, so
+// /health reflects readiness to serve traffic (useful behind a load balancer).
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("mysql");
 
 var app = builder.Build();
 
@@ -76,6 +98,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
 
