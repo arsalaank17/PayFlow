@@ -1,0 +1,15 @@
+# Normalize line endings: store text as LF in the repo, check out native.
+* text=auto
+
+# Keep these as LF regardless of platform.
+*.cs        text eol=lf
+*.csproj    text eol=lf
+*.json      text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.md        text eol=lf
+Dockerfile  text eol=lf
+*.sh        text eol=lf
+
+# Solution files are conventionally CRLF.
+*.sln       text eol=crlf
