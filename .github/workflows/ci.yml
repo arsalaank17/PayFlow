@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore -c Release
+
+      # The integration tests use Testcontainers, which needs Docker. The
+      # GitHub-hosted ubuntu runner has Docker available, so the real MySQL and
+      # DynamoDB containers start here just like they do locally.
+      - name: Test
+        run: dotnet test --no-build -c Release --verbosity normal
