@@ -28,7 +28,6 @@ public class OrderService : IOrderService
 
     public async Task<OrderResponse?> GetAsync(Guid id)
     {
-        // AsNoTracking: read-only query, EF skips change-tracking overhead.
         var order = await _db.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id);
         return order is null ? null : Map(order);
     }
@@ -40,7 +39,7 @@ public class OrderService : IOrderService
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
 
-        // Map in memory after materialising — Map() is C#, not translatable to SQL.
+        // Map after materialising; Map() can't be translated to SQL.
         return orders.Select(Map).ToList();
     }
 

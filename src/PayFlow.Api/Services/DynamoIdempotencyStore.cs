@@ -3,10 +3,6 @@ using Amazon.DynamoDBv2.Model;
 
 namespace PayFlow.Api.Services;
 
-/// <summary>
-/// DynamoDB-backed idempotency store. Each item is keyed by the idempotency key
-/// and holds the serialized response we returned the first time.
-/// </summary>
 public class DynamoIdempotencyStore : IIdempotencyStore
 {
     public const string TableName = "IdempotencyKeys";
@@ -43,10 +39,7 @@ public class DynamoIdempotencyStore : IIdempotencyStore
         });
     }
 
-    /// <summary>
-    /// Creates the idempotency table if it does not already exist. Intended for
-    /// local/dev and DynamoDB Local, where no infrastructure provisioning runs.
-    /// </summary>
+    /// <summary>Creates the idempotency table if it doesn't exist (local/dev).</summary>
     public static async Task EnsureTableAsync(IAmazonDynamoDB db)
     {
         var existing = await db.ListTablesAsync();

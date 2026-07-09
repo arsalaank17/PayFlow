@@ -17,7 +17,6 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> Create(CreateOrderRequest request)
     {
         var order = await _orders.CreateAsync(request);
-        // 201 Created + a Location header pointing at the new resource.
         return CreatedAtAction(nameof(Get), new { id = order.Id }, order);
     }
 
