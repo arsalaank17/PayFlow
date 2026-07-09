@@ -27,10 +27,15 @@ services:
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      # Use 127.0.0.1 (TCP), not localhost (socket). During first-time init MySQL
+      # answers on the socket before it accepts TCP connections, so a socket ping
+      # can report "healthy" too early. A TCP ping only passes once the server is
+      # actually reachable over the network — which is how the API connects.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 12
+      start_period: 30s
 
   dynamodb:
     image: amazon/dynamodb-local
