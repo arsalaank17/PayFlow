@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-Short records of significant design decisions in PayFlow — the context, the
+Short records of significant design decisions in PayFlow: the context, the
 decision, and its consequences. Format inspired by Michael Nygard's ADRs.
 
 | # | Decision |

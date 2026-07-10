@@ -10,21 +10,22 @@ Accepted
 
 The service has two quite different data needs:
 
-1. **Orders and payments** — structured, related records with money amounts and
+1. **Orders and payments**: structured, related records with money amounts and
    statuses, that we want to query in various ways (by id, list, and potentially
    by customer or status later).
-2. **Idempotency keys** — a simple "given this key, what response did we return?"
+2. **Idempotency keys**: a simple "given this key, what response did we return?"
    lookup, written once and read on retries.
 
 Forcing both into one store would compromise one of them.
 
 ## Decision
 
-Use **MySQL** (via EF Core) for orders and payments — a relational store gives us
+Use **MySQL** (via EF Core) for orders and payments. A relational store gives us
 schema, precise `decimal` money columns, relationships, and flexible queries.
 
-Use **DynamoDB** for the idempotency keys — a key-value store built for fast,
-single-key reads and writes that scales horizontally without query planning.
+Use **DynamoDB** for the idempotency keys. It is a key-value store built for
+fast, single-key reads and writes that scales horizontally without query
+planning.
 
 ## Consequences
 

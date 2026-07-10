@@ -22,11 +22,11 @@ the result into status codes. All business logic lives in **services**
 
 ## Consequences
 
-- The logic is **unit-testable without HTTP or a real database** — we test
+- The logic is **unit-testable without HTTP or a real database**. We test
   `PaymentService` directly with a fake store and in-memory EF Core.
 - Controllers stay small and readable; there is little logic in them to break.
 - Depending on interfaces (not concrete classes) lets DI swap implementations and
   makes mocking trivial.
-- A small amount of extra indirection (interface + class per concern), which is a
-  worthwhile trade for testability and clarity — and it is the idiomatic
-  enterprise .NET structure.
+- There is a small amount of extra indirection (an interface and a class per
+  concern). It is a worthwhile trade for testability and clarity, and it is the
+  idiomatic enterprise .NET structure.

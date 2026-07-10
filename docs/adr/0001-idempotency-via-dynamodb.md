@@ -36,7 +36,7 @@ does not depend on DynamoDB directly.
 
 - Retries are safe: the customer is charged once and always gets the same
   response.
-- DynamoDB is a natural fit — the access pattern is a single-key lookup, which is
+- DynamoDB is a natural fit. The access pattern is a single-key lookup, which is
   exactly what a key-value store does best, at any scale.
 - The interface seam makes the payment logic unit-testable with an in-memory fake
   (no AWS needed).
